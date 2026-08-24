@@ -1,30 +1,96 @@
 # CloudProcure Procurement Service
 
-## Submission identity
+Procurement microservice for the **ProcureFlow Enterprise Procurement System**, developed for the ITS 2130 - Enterprise Cloud Architecture final project.
 
-- Student Name: `<STUDENT_NAME>`
-- Student Number: `<STUDENT_NUMBER>`
-- Slack Handle: `<SLACK_HANDLE>`
-- GCP Project ID: `<GCP_PROJECT_ID>`
+## Submission Information
 
-## Role and stack
+- **Student Name:** Thenuri Nethangi Nanayakkara
+- **Student ID:** 241711017
+- **Module:** ITS 2130 - Enterprise Cloud Architecture
+- **GCP Project ID:** `procureflow-eca`
+- **Primary Region:** `us-central1`
 
-Java 25, Spring Boot 4.1.0, Spring Data JPA, PostgreSQL, Flyway, Config/Eureka clients, GCS, Firestore, and Actuator. The service owns departments, purchase requests/items, approval decisions, attachment metadata, request lifecycle rules, and bounded activity reads.
+## Parent Repository
 
-Public APIs are under `/api/procurement/requests`, `/api/procurement/departments`, and `/api/procurement/activity`. Order-only idempotent callbacks live under `/internal/procurement` and are never Gateway routes.
+This repository is included as a Git submodule of the CloudProcure Services super-repository:
 
-## Build, test, and run
+https://github.com/thenurinethangi/cloudprocure-services
+
+## Live Application
+
+https://procureflow-frontend-7vni4yihhq-uc.a.run.app
+
+## Purpose
+
+The Procurement Service manages the purchasing request lifecycle.
+
+Main responsibilities include:
+
+- Departments
+- Purchase requests
+- Purchase request line items
+- Approval decisions
+- Supplier assignment
+- Purchase request attachments
+- Request lifecycle operations
+
+## Technology Stack
+
+- Java 25
+- Spring Boot 4.1.0
+- Spring Data JPA
+- PostgreSQL
+- Flyway
+- Spring Cloud Config Client
+- Eureka Client
+- Google Cloud Storage
+- Spring Boot Actuator
+
+## API
+
+Base paths:
+
+- `/api/procurement/requests`
+- `/api/procurement/departments`
+- `/api/procurement/activity`
+
+Default application port:
+
+`8081`
+
+Health endpoint:
+
+`/actuator/health`
+
+## Data and Cloud Integration
+
+PostgreSQL is hosted using **Google Cloud SQL**.
+
+Purchase request attachments are stored in the private Google Cloud Storage bucket used by the project.
+
+Uploaded files are accessed through backend APIs rather than exposing the bucket publicly.
+
+## GCP Deployment
+
+The service is deployed to Google Compute Engine using:
+
+- Managed Instance Group
+- Multiple VM instances
+- Multi-zone deployment
+- Autoscaling
+- Instance Template
+- Health Check
+- Custom VPC
+- Cloud NAT
+- Service Account
+- PM2 process management
+
+The service loads centralized configuration from Config Server and registers with Eureka for service discovery.
+
+## Build and Test
+
+Windows:
 
 ```powershell
 .\mvnw.cmd clean test
 .\mvnw.cmd clean package
-$env:SPRING_PROFILES_ACTIVE='local'
-$env:DB_USERNAME='<LOCAL_PROCUREMENT_USER>'
-$env:DB_PASSWORD='<LOCAL_PROCUREMENT_PASSWORD>'
-$env:CONFIG_SERVER_URL='http://localhost:8888'
-.\mvnw.cmd spring-boot:run
-```
-
-Default port/health: `8081`, `/actuator/health`. Local storage uses `LOCAL_STORAGE_ROOT`; all local business services should use the same absolute development-only `ACTIVITY_LOG_PATH`. Production requires `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `GCP_PROJECT_ID`, `GCS_BUCKET_NAME`, and optional `FIRESTORE_DATABASE_ID`, supplied outside Git. GCS is private and downloads are backend streamed.
-
-No authentication is implemented. Local actors use development headers; production `ActorProvider` does not trust them. Actor/audit fields remain ready for future Spring Security principals and the approved roles.
